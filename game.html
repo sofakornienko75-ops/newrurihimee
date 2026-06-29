@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Игра "Найди сокровище"</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            background-color: #dfe7ef;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 60px);
+            gap: 5px;
+            margin: 20px auto; /* Исправлено: PX -> px */
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3;
+        }
+
+        .cell:hover {
+            background-color: #e0f7fa;
+        }
+
+        .treasure { /* Исправлено: teasure -> treasure */
+            background-color: gold !important;
+            font-weight: bold;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            font-size: 16px;
+        }
+
+        #message { /* Исправлено опечатку в id */
+            min-height: 24px;
+            margin: 15px 0;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .success { 
+            background-color: #d4edda; /* Исправлено лишнее слово color */
+             color: #155724; /* Добавлено свойство color */
+        }
+
+        .info {
+             background-color: #d1ecf1; /* Исправлено лишнее слово color */
+             color: #0c5460; /* Добавлено свойство color */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Игра "Найди сокровище"</h1>
+        <p>Сокровище спрятано в одной из ячеек поля 5x5. Попробуй найти его!</p>
+
+        <div class="grid" id="gameGrid"></div>
+
+        <div>
+            <label>Строка(0-4):</label>
+            <input type="number" id="rowInput" min="0" max="4" placeholder="0-4">
+            <label>Столбец(0-4):</label>
+            <input type="number" id="colInput" min="0" max="4" placeholder="0-4">
+        </div>
+
+        <button onclick="checkGuess()">Проверить координаты</button> <!-- Исправлено имя функции -->
+        <button onclick="startNewGame()">Новая игра</button>
+
+        <div id="message"></div> <!-- Исправлено опечатку в id -->
+        <div id="attempts">Попыток:0</div>
+    </div>
+
+    <script>
+        let treasureRow, treasureCol;
+        let attempts = 0;
+
+        function startNewGame() {
+            treasureRow = Math.floor(Math.random() * 5);
+            treasureCol = Math.floor(Math.random() * 5);
+            attempts = 0;
+            document.getElementById('message').textContent = '';
+            document.getElementById('attempts').textContent = 'Попыток: 0';
+            createGrid();
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+
+             for (let i = 0; i < 25; i++) { /* Оптимизированный цикл */
+                const cell = document.createElement('div');
+                const row = Math.floor(i / 5);
+                const col = i % 5;
+                cell.className = 'cell';
+                cell.textContent = `${row},${col}`; /* Исправлено вставку текста */
+                cell.addEventListener('click', () => checkCoordinates(row,col));
+                grid.appendChild(cell);
+             }
+        }
+        
+        function checkCoordinates(row, col) {
+             attempts++;
+             document.getElementById('attempts').textContent = `Попыток: ${attempts}`; /* Исправлено вставку текста */
+
+             if (row === treasureRow && col === treasureCol) {
+                 showMessage('Поздравляем! Вы нашли сокровище!', 'success');
+                 highlightTreasure();
+             } else {
+                 let hint = '';
+                 if ( row < treasureRow ) hint = 'Сокровище ниже';
+                 else if ( row > treasureRow ) hint = 'Сокровище выше';
+                 else if ( col < treasureCol ) hint = 'Сокровище правее';
+                 else if ( col > treasureCol ) hint = 'Сокровище левее';
+
+                 showMessage(`Неверно! ${hint}. Попробуй ещё раз!`, 'info'); /* Исправлено вставку текста */
+             }
+         }
+         function checkGuess() { /* Исправлено имя функции */
+             const row = parseInt(document.getElementById('rowInput').value);
+             const col = parseInt(document.getElementById('colInput').value);
+         
+             if (isNaN(row) || isNaN(col) || row < 0||row > 4 ||col < 0||col > 4) {
+                 showMessage('Введите корректные координаты (число от 0 до 4)!','info');
+                 return;
+             }
+ 
+             checkCoordinates(row,col);
+             document.getElementById('rowInput').value = ''; /* Исправлены имена переменных */
+             document.getElementById('colInput').value = '';
+         }
+ 
+         function highlightTreasure() {
+             const cells = document.querySelectorAll('.cell'); /* Исправлен селектор */
+             cells.forEach(cell => {
+                 const [row, col] = cell.textContent.split(',').map(Number);
+                 if(row === treasureRow && col === treasureCol) {
+                     cell.classList.add('treasure');
+                     cell.textContent = '♦'
+                 }
+             })
+         }
+ 
+         function showMessage(text,type) { /* Исправлено имя функции */
+             const messageEl = document.getElementById('message'); /* Исправлены имена переменных */
+             messageEl.textContent = text;
+             messageEl.className = type;
+         }
+ 
+         window.onload = startNewGame;
+    </script>
+</body>
+</html>
